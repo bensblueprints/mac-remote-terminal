@@ -1,0 +1,75 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: mobile/MacRemoteTerminal/package-lock.json
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: |
+          cd mobile/MacRemoteTerminal
+          npm ci
+
+      - name: Generate native Android project
+        run: |
+          cd mobile/MacRemoteTerminal
+          npx expo prebuild --platform android --clean
+
+      - name: Build APK
+        run: |
+          cd mobile/MacRemoteTerminal/android
+          chmod +x ./gradlew
+          ./gradlew assembleRelease
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-remote-terminal-apk
+          path: mobile/MacRemoteTerminal/android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Create Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Release v${{ github.run_number }}
+          body: |
+            Android APK for Mac Remote Terminal
+
+            Download the APK and install on your Android device.
+
+            **Setup:**
+            1. Download the APK
+            2. Enable "Install from unknown sources" on your Android device
+            3. Install the APK
+            4. Run the server on your Mac: `cd server && npm start`
+            5. Connect using your Mac's IP and authentication token
+          files: mobile/MacRemoteTerminal/android/app/build/outputs/apk/release/app-release.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

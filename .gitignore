@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+*.apk
+*.aab
+*.ipa
+android/app/build/
+ios/build/
+dist/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Expo
+.expo/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# Metro
+.metro-health-check*
+
+# Debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# TypeScript
+*.tsbuildinfo
+
+# Mac terminal config (contains auth token)
+.mac-remote-terminal.json
